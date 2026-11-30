@@ -16,5 +16,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(PerfilSeeder::class);
         $this->call(PuntoEmisionSeeder::class);
+        $this->call(ContribuyenteSeeder::class);
+        $this->call(EstablecimientoSeeder::class);
+        $this->call(PredioSeeder::class);
     }
 }
