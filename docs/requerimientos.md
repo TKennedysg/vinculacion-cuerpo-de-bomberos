@@ -79,15 +79,21 @@ Coordinar desde el día 1 con Adrian (le pasa el valor a cancelar) y con Santiag
 ## Módulo 5 — Permisos de funcionamiento y caja · Santiago · ⭐⭐⭐
 Los permisos son sencillos; los cortes de caja son reportes con sumas y agrupaciones.
 
-- [ ] **RF-30** Emisión del permiso: secuencia automática, fecha, contribuyente, representante legal, dirección del local, concepto ("Tasa de Permiso de Funcionamiento"), años desde y hasta, valor en dólares. Cobra con el modal de Leo.
-- [ ] **RF-31** Buscador que muestre solo contribuyentes con RUC o cédula (ID, identificación, razón social, teléfono).
-- [ ] **RF-32** Desplegable con los establecimientos del contribuyente elegido.
-- [ ] **RF-33** Historial de permisos con filtros (serie/fecha, serie/secuencia, nombre, identificación, punto de emisión, rango de fechas) y grilla A/X.
-- [ ] **RF-39** Arqueo por denominación: billetes de $100, $50, $20, $10, $5, $2 y $1; monedas de $1.00, $0.50, $0.25, $0.10, $0.05 y $0.01. Subtotales y total automáticos, comparados contra lo cobrado en efectivo.
-- [ ] **RF-40** Corte de caja diario por recaudador: cobros agrupados por rubro (predial, solvencia, permiso), serie, usuario, rango de secuenciales y total en efectivo. En PDF.
-- [ ] **RF-41** Corte consolidado de tesorería: todos los recaudadores, menos las ventas a crédito, con el desglose de depósitos, transferencias, cheques y notas de crédito (número de documento y banco). En PDF.
+- [x] **RF-30** Emisión del permiso: secuencia automática, fecha, contribuyente, representante legal, dirección del local, concepto ("Tasa de Permiso de Funcionamiento"), años desde y hasta, valor en dólares. Cobra con el modal de Leo.
+- [x] **RF-31** Buscador que muestre solo contribuyentes con RUC o cédula (ID, identificación, razón social, teléfono).
+- [x] **RF-32** Desplegable con los establecimientos del contribuyente elegido.
+- [x] **RF-33** Historial de permisos con filtros (serie/fecha, serie/secuencia, nombre, identificación, punto de emisión, rango de fechas) y grilla A/X.
+- [x] **RF-39** Arqueo por denominación: billetes de $100, $50, $20, $10, $5, $2 y $1; monedas de $1.00, $0.50, $0.25, $0.10, $0.05 y $0.01. Subtotales y total automáticos, comparados contra lo cobrado en efectivo.
+- [x] **RF-40** Corte de caja diario por recaudador: cobros agrupados por rubro (predial, solvencia, permiso), serie, usuario, rango de secuenciales y total en efectivo. En PDF.
+- [x] **RF-41** Corte consolidado de tesorería: todos los recaudadores, menos las ventas a crédito, con el desglose de depósitos, transferencias, cheques y notas de crédito (número de documento y banco). En PDF.
 
 Semana 1: permisos (RF-30 a 33) y arqueo (RF-39). Semana 2: cortes de caja (RF-40 y 41), cuando ya existan cobros guardados.
+
+Implementado en la rama `modulo-5-permisos-caja`:
+- Permisos: `PermisoFuncionamientoService`, recurso Filament **Recaudaciones → Permisos de funcionamiento** (emitir e historial, anulación solo para administrador).
+- Arqueo: `ArqueoCajaService`, recurso **Recaudaciones → Arqueo de caja** (el recaudador cuadra su caja del día; el administrador elige recaudador y fecha).
+- Cortes: `CorteCajaService`, páginas **Corte de caja diario** (recaudador o administrador) y **Corte consolidado** (solo administrador), ambas con descarga en PDF.
+- Pendiente de integración: usar `RegistroCobroService` y el modal `FormaPago` de Leo al emitir permisos (`TODO(Leo)`), y retirar `DatosPruebaPermisosSeeder` cuando estén los seeders de Karpite en `main`.
 
 ## Módulo 6 — Certificados de solvencia · Erick · ⭐⭐⭐
 Formulario con lógica intermedia: alerta de deuda, leyenda dinámica y varios predios.

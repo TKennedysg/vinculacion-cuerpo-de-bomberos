@@ -39,6 +39,8 @@ Todos los cobros ──► Santiago (cortes de caja RF-40 y 41)
 | Modal `FormaPago` (Livewire) | Leo | Adrian, Santiago, Erick | Recibe el valor a cancelar; emite las formas de pago cuadradas |
 | `RegistroCobroService::registrar(...)` | Leo | Adrian, Santiago, Erick | Guarda el cobro en una transacción |
 | Plantilla PDF de comprobante | Leo | Adrian, Santiago, Erick | Vista Blade en `resources/views/pdf/` |
+| `CorteCajaService::porRecaudador($usuario, $fecha)` y `consolidado($desde, $hasta)` | Santiago | Tesorería (pantallas de corte) | Leen `comprobante` y `comprobante_pago`; tipos `PREDIAL`/`SOLVENCIA`/`PERMISO`, estado `A`/`X` |
+| `ArqueoCajaService::efectivoCobradoCentavos($usuarioId, $fecha)` | Santiago | Arqueo y cortes | Efectivo de comprobantes activos del día |
 
 Mientras un componente no esté listo, se usa una versión simulada (devolviendo datos fijos) para no bloquearse.
 
