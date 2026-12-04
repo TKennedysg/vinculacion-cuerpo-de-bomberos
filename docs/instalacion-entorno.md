@@ -72,10 +72,14 @@ El PHP de winget trae varias extensiones desactivadas. Se activan quitando el `;
 ```powershell
 $ini = php -r "echo php_ini_loaded_file();"
 $ini
-(Get-Content $ini) -replace '^;\s*extension=(pdo_mysql|fileinfo|zip|intl)\s*$', 'extension=$1' | Set-Content $ini
-php -m | Select-String "pdo_mysql|mbstring|openssl|fileinfo|curl|zip|intl"
+(Get-Content $ini) -replace '^;\s*extension=(pdo_mysql|pdo_sqlite|sqlite3|fileinfo|zip|intl)\s*$', 'extension=$1' | Set-Content $ini
+php -m | Select-String "pdo_mysql|pdo_sqlite|sqlite3|mbstring|openssl|fileinfo|curl|zip|intl"
 ```
-Deben aparecer las 7: `curl`, `fileinfo`, `intl`, `mbstring`, `openssl`, `pdo_mysql` y `zip`.
+Deben aparecer las 9: `curl`, `fileinfo`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sqlite3` y `zip`.
+
+> `pdo_sqlite` y `sqlite3` son necesarias para `php artisan test`: las pruebas usan una base SQLite en
+> memoria (configurada en `phpunit.xml`) para no tocar tu MySQL. Sin ellas, las pruebas fallan con
+> *"could not find driver (Connection: sqlite)"*.
 
 ## 8. Iniciar el servidor de MySQL
 ```powershell
@@ -124,7 +128,7 @@ exit
 ## Resultado esperado
 | Herramienta | Versión usada por Santiago |
 |---|---|
-| PHP | 8.3.37 (con las 7 extensiones) |
+| PHP | 8.3.37 (con las 9 extensiones) |
 | Composer | 2.11.2 |
 | MySQL | 8.0.43 (servicio `MySQL80`) |
 | Node / npm | 22.21.1 / 10.9.4 |
