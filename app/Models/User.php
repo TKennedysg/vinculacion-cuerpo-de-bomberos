@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['perfil_id', 'nombres', 'correo', 'password_hash', 'contribuyente_id', 'punto_emision_id', 'estado'])]
 #[Hidden(['password_hash', 'remember_token'])]
-class User extends Authenticatable implements CanResetPasswordContract, HasName
+class User extends Authenticatable implements CanResetPasswordContract, FilamentUser, HasName
 {
     protected $table = 'usuario';
 
