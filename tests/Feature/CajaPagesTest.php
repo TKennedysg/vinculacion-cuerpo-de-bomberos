@@ -28,12 +28,19 @@ class CajaPagesTest extends TestCase
         $this->get('/admin/corte-caja-diario')->assertOk()->assertSeeText('Total recaudado');
     }
 
-    public function test_only_an_administrator_can_open_the_consolidated_cut(): void
+    public function test_a_collector_cannot_open_the_consolidated_cut(): void
     {
         $this->actingAs($this->crearUsuario('RECAUDADOR'))
             ->get('/admin/corte-caja-consolidado')
             ->assertForbidden();
+    }
 
+    /**
+     * Prueba separada: Filament (AuthenticateSession) cierra la sesión si se cambia de usuario
+     * dentro de la misma prueba, y respondería 302 en lugar de 200.
+     */
+    public function test_an_administrator_can_open_the_consolidated_cut(): void
+    {
         $this->actingAs($this->crearUsuario('ADMINISTRADOR'))
             ->get('/admin/corte-caja-consolidado')
             ->assertOk()
