@@ -23,4 +23,11 @@ class Establecimiento extends Model
     {
         return $this->hasMany(PermisoFuncionamiento::class, 'establecimiento_id');
     }
+
+    public function getPagosRealizadosAttribute(): int
+    {
+        return $this->permisos()
+            ->whereHas('comprobante', fn ($query) => $query->where('estado', 'A'))
+            ->count();
+    }
 }
