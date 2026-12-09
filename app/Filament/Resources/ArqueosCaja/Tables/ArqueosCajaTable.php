@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ArqueosCaja\Tables;
 
 use App\Models\ArqueoCaja;
+use App\Services\ArqueoCajaService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Support\Icons\Heroicon;
@@ -36,13 +37,13 @@ class ArqueosCajaTable
                     ->money('USD')
                     ->badge()
                     ->color(fn (?string $state): string => match (true) {
-                        (float) $state > 0 => 'warning',
-                        (float) $state < 0 => 'danger',
+                        ArqueoCajaService::aCentavos($state) > 0 => 'warning',
+                        ArqueoCajaService::aCentavos($state) < 0 => 'danger',
                         default => 'success',
                     })
                     ->description(fn (ArqueoCaja $record): string => match (true) {
-                        (float) $record->diferencia > 0 => 'Sobrante',
-                        (float) $record->diferencia < 0 => 'Faltante',
+                        ArqueoCajaService::aCentavos($record->diferencia) > 0 => 'Sobrante',
+                        ArqueoCajaService::aCentavos($record->diferencia) < 0 => 'Faltante',
                         default => 'Cuadra',
                     }),
                 TextColumn::make('created_at')

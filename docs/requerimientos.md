@@ -93,7 +93,7 @@ Implementado en la rama `modulo-5-permisos-caja`:
 - Permisos: `PermisoFuncionamientoService`, recurso Filament **Recaudaciones → Permisos de funcionamiento** (emitir e historial, anulación solo para administrador).
 - Arqueo: `ArqueoCajaService`, recurso **Recaudaciones → Arqueo de caja** (el recaudador cuadra su caja del día; el administrador elige recaudador y fecha).
 - Cortes: `CorteCajaService`, páginas **Corte de caja diario** (recaudador o administrador) y **Corte consolidado** (solo administrador), ambas con descarga en PDF.
-- Pendiente de integración: usar `RegistroCobroService` y el modal `FormaPago` de Leo al emitir permisos (`TODO(Leo)`), y retirar `DatosPruebaPermisosSeeder` cuando estén los seeders de Karpite en `main`.
+- Integrado: los permisos registran el cobro con `RegistroCobroService` (Módulo 4) y usan sus formas de pago; los montos se manejan en centavos sin `float`. Los datos de prueba vienen de los seeders del Módulo 2.
 
 ## Módulo 6 — Certificados de solvencia · Erick · ⭐⭐⭐
 Formulario con lógica intermedia: alerta de deuda, leyenda dinámica y varios predios.

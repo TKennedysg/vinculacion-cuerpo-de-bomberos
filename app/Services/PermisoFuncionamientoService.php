@@ -8,7 +8,7 @@ use App\Models\Establecimiento;
 use App\Models\PermisoFuncionamiento;
 use App\Models\User;
 use DomainException;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Módulo 5 · Santiago. Emisión y cobro del permiso de funcionamiento (RF-30 a RF-32).
@@ -27,25 +27,13 @@ class PermisoFuncionamientoService
     public const TIPOS_IDENTIFICACION_PERMITIDOS = ['RUC', 'CEDULA'];
 
     /**
-     * Formas de pago del RF-22.
-     *
-     * TODO(Leo): reemplazar por el modal FormaPago y RegistroCobroService del Módulo 4 cuando estén listos.
+     * Formas de pago del RF-22: se usan las del servicio común de cobro (Módulo 4).
      *
      * @var array<string, string>
      */
-    public const FORMAS_PAGO = [
-        'EFECTIVO' => 'Efectivo',
-        'DEPOSITO' => 'Depósito',
-        'CREDITO' => 'Crédito',
-        'TRANSFERENCIA' => 'Transferencia',
-        'CHEQUE_CERTIFICADO' => 'Cheque certificado',
-        'PERMUTA' => 'Permuta',
-        'TARJETA_DEBITO' => 'Tarjeta de débito',
-        'TARJETA_CREDITO' => 'Tarjeta de crédito',
-        'NOTA_CREDITO' => 'Nota de crédito',
-    ];
+    public const FORMAS_PAGO = RegistroCobroService::FORMAS_PAGO;
 
-    public function __construct(private SecuenciaTesoreriaService $secuencias) {}
+    public function __construct(private RegistroCobroService $registroCobro) {}
 
     /**
      * Registra el cobro del permiso en una sola transacción: comprobante, formas de pago y permiso.
@@ -77,9 +65,9 @@ class PermisoFuncionamientoService
             throw new DomainException('El año "desde" no puede ser mayor que el año "hasta".');
         }
 
-        $valorCentavos = $this->aCentavos($datos['valor']);
+        $valorCentavos = self::aCentavos($datos['valor']);
 
-        if ($valorCentavos <= 0) {
+        if ($valorCentavos === null || $valorCentavos <= 0) {
             throw new DomainException('El valor a cancelar debe ser mayor a $0.00.');
         }
 
@@ -89,84 +77,86 @@ class PermisoFuncionamientoService
         if ($sumaCentavos !== $valorCentavos) {
             throw new DomainException(sprintf(
                 'Las formas de pago suman $%s y el valor a cancelar es $%s. La diferencia debe ser $0.00.',
-                $this->aTexto($sumaCentavos),
-                $this->aTexto($valorCentavos),
+                self::aTexto($sumaCentavos),
+                self::aTexto($valorCentavos),
             ));
         }
 
-        return DB::transaction(function () use ($datos, $usuario, $puntoEmision, $anioDesde, $anioHasta, $valorCentavos, $pagos): PermisoFuncionamiento {
-            $contribuyente = Contribuyente::query()->findOrFail($datos['contribuyente_id']);
+        $contribuyente = Contribuyente::query()->findOrFail($datos['contribuyente_id']);
 
-            if (! in_array($contribuyente->tipo_identificacion, self::TIPOS_IDENTIFICACION_PERMITIDOS, true)) {
-                throw new DomainException('El permiso de funcionamiento solo se emite a contribuyentes con RUC o cédula.');
-            }
+        if (! in_array($contribuyente->tipo_identificacion, self::TIPOS_IDENTIFICACION_PERMITIDOS, true)) {
+            throw new DomainException('El permiso de funcionamiento solo se emite a contribuyentes con RUC o cédula.');
+        }
 
-            if ($contribuyente->estado !== 'ACTIVO') {
-                throw new DomainException('El contribuyente está inactivo.');
-            }
+        if ($contribuyente->estado !== 'ACTIVO') {
+            throw new DomainException('El contribuyente está inactivo.');
+        }
 
-            $establecimiento = Establecimiento::query()->findOrFail($datos['establecimiento_id']);
+        $establecimiento = Establecimiento::query()->findOrFail($datos['establecimiento_id']);
 
-            if ((int) $establecimiento->contribuyente_id !== (int) $contribuyente->getKey()) {
-                throw new DomainException('El establecimiento no pertenece al contribuyente seleccionado.');
-            }
+        if ((int) $establecimiento->contribuyente_id !== (int) $contribuyente->getKey()) {
+            throw new DomainException('El establecimiento no pertenece al contribuyente seleccionado.');
+        }
 
-            if ($establecimiento->estado !== 'ACTIVO') {
-                throw new DomainException('El establecimiento está inactivo.');
-            }
+        if ($establecimiento->estado !== 'ACTIVO') {
+            throw new DomainException('El establecimiento está inactivo.');
+        }
 
-            $secuencia = $this->secuencias->siguienteParaComprobante($puntoEmision);
+        $direccionLocal = trim((string) ($datos['direccion_local'] ?? ''));
+        $permiso = null;
 
-            $comprobante = Comprobante::query()->create([
-                'tipo' => self::TIPO_COMPROBANTE,
-                'punto_emision_id' => $secuencia['punto_emision_id'],
-                'secuencial' => $secuencia['secuencial'],
-                'fecha_emision' => now()->toDateString(),
-                'contribuyente_id' => $contribuyente->getKey(),
-                'usuario_id' => $usuario->getKey(),
-                'valor_total' => $this->aTexto($valorCentavos),
-                'observacion' => filled($datos['observacion'] ?? null) ? trim((string) $datos['observacion']) : 'SIN NOVEDAD',
-                'estado' => 'A',
-            ]);
-
-            foreach ($pagos as $pago) {
-                $comprobante->formasPago()->create([
+        try {
+            // RF-24: comprobante, formas de pago y permiso en una sola transacción, con la secuencia de tesorería.
+            $this->registroCobro->registrar(
+                $puntoEmision,
+                [
+                    'tipo' => self::TIPO_COMPROBANTE,
+                    'fecha_emision' => now()->toDateString(),
+                    'contribuyente_id' => (int) $contribuyente->getKey(),
+                    'usuario_id' => (int) $usuario->getKey(),
+                    'valor_total' => self::aTexto($valorCentavos),
+                    'observacion' => filled($datos['observacion'] ?? null) ? trim((string) $datos['observacion']) : 'SIN NOVEDAD',
+                ],
+                array_map(fn (array $pago): array => [
                     'forma_pago' => $pago['forma_pago'],
-                    'valor' => $this->aTexto($pago['centavos']),
+                    'valor' => self::aTexto($pago['centavos']),
                     'numero_documento' => $pago['numero_documento'],
                     'banco' => $pago['banco'],
-                ]);
-            }
+                ], $pagos),
+                function (Comprobante $comprobante) use ($datos, $establecimiento, $contribuyente, $anioDesde, $anioHasta, $direccionLocal, &$permiso): void {
+                    $permiso = PermisoFuncionamiento::query()->create([
+                        'comprobante_id' => $comprobante->getKey(),
+                        'establecimiento_id' => $establecimiento->getKey(),
+                        'concepto' => filled($datos['concepto'] ?? null) ? trim((string) $datos['concepto']) : self::CONCEPTO_POR_DEFECTO,
+                        'anio_desde' => $anioDesde,
+                        'anio_hasta' => $anioHasta,
+                        'direccion_local' => $direccionLocal !== ''
+                            ? $direccionLocal
+                            : (string) ($establecimiento->direccion ?? $contribuyente->direccion ?? ''),
+                    ]);
+                },
+            );
+        } catch (ValidationException $excepcion) {
+            throw new DomainException((string) collect($excepcion->errors())->flatten()->first(), previous: $excepcion);
+        }
 
-            $direccionLocal = trim((string) ($datos['direccion_local'] ?? ''));
-
-            return PermisoFuncionamiento::query()->create([
-                'comprobante_id' => $comprobante->getKey(),
-                'establecimiento_id' => $establecimiento->getKey(),
-                'concepto' => filled($datos['concepto'] ?? null) ? trim((string) $datos['concepto']) : self::CONCEPTO_POR_DEFECTO,
-                'anio_desde' => $anioDesde,
-                'anio_hasta' => $anioHasta,
-                'direccion_local' => $direccionLocal !== ''
-                    ? $direccionLocal
-                    : (string) ($establecimiento->direccion ?? $contribuyente->direccion ?? ''),
-            ]);
-        });
+        return $permiso->refresh();
     }
 
     /**
-     * Suma de las formas de pago, en dólares, para mostrar el cuadre en pantalla (RF-23).
+     * Suma de las formas de pago en centavos, para mostrar el cuadre en pantalla (RF-23).
      *
      * @param  array<array-key, array<string, mixed>>|null  $pagos
      */
-    public static function sumarPagos(?array $pagos): float
+    public static function sumarPagosCentavos(?array $pagos): int
     {
         $centavos = 0;
 
         foreach ($pagos ?? [] as $pago) {
-            $centavos += (int) round(((float) str_replace(',', '.', (string) ($pago['valor'] ?? 0))) * 100);
+            $centavos += self::aCentavosOCero($pago['valor'] ?? null);
         }
 
-        return $centavos / 100;
+        return $centavos;
     }
 
     /**
@@ -178,14 +168,20 @@ class PermisoFuncionamientoService
         $resultado = [];
 
         foreach ($pagos as $pago) {
-            $centavos = $this->aCentavos($pago['valor'] ?? 0);
+            $valor = $pago['valor'] ?? null;
 
-            if ($centavos === 0) {
+            if ($valor === null || trim((string) $valor) === '') {
                 continue;
             }
 
-            if ($centavos < 0) {
-                throw new DomainException('Las formas de pago no pueden tener valores negativos.');
+            $centavos = self::aCentavos($valor);
+
+            if ($centavos === null) {
+                throw new DomainException('Cada forma de pago debe ser un valor positivo con máximo dos decimales.');
+            }
+
+            if ($centavos === 0) {
+                continue;
             }
 
             $formaPago = (string) ($pago['forma_pago'] ?? '');
@@ -209,13 +205,30 @@ class PermisoFuncionamientoService
         return $resultado;
     }
 
-    private function aCentavos(mixed $valor): int
+    /**
+     * Convierte un monto escrito ("25", "25.5", "25,50") a centavos sin pasar por float.
+     * Devuelve null si el formato no es válido (negativos, letras o más de dos decimales).
+     */
+    public static function aCentavos(mixed $valor): ?int
     {
-        return (int) round(((float) str_replace(',', '.', (string) $valor)) * 100);
+        $texto = str_replace(',', '.', trim((string) $valor));
+
+        if (! preg_match('/^\d+(?:\.\d{1,2})?$/', $texto)) {
+            return null;
+        }
+
+        [$unidades, $fraccion] = array_pad(explode('.', $texto, 2), 2, '');
+
+        return ((int) $unidades * 100) + (int) str_pad($fraccion, 2, '0', STR_PAD_RIGHT);
     }
 
-    private function aTexto(int $centavos): string
+    public static function aCentavosOCero(mixed $valor): int
     {
-        return number_format($centavos / 100, 2, '.', '');
+        return self::aCentavos($valor) ?? 0;
+    }
+
+    public static function aTexto(int $centavos): string
+    {
+        return sprintf('%s%d.%02d', $centavos < 0 ? '-' : '', intdiv(abs($centavos), 100), abs($centavos) % 100);
     }
 }

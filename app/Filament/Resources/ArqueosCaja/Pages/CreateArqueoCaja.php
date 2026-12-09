@@ -53,11 +53,11 @@ class CreateArqueoCaja extends CreateRecord
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        $diferencia = (float) $this->getRecord()->getAttribute('diferencia');
+        $diferencia = ArqueoCajaService::aCentavos($this->getRecord()->getAttribute('diferencia'));
 
         return match (true) {
-            $diferencia > 0 => 'Arqueo registrado con sobrante de $'.number_format($diferencia, 2),
-            $diferencia < 0 => 'Arqueo registrado con faltante de $'.number_format(abs($diferencia), 2),
+            $diferencia > 0 => 'Arqueo registrado con sobrante de $'.ArqueoCajaService::aTexto($diferencia),
+            $diferencia < 0 => 'Arqueo registrado con faltante de $'.ArqueoCajaService::aTexto(-$diferencia),
             default => 'Arqueo registrado: la caja cuadra',
         };
     }

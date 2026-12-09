@@ -149,13 +149,20 @@ class ArqueoCajaService
         return $fecha;
     }
 
+    /**
+     * Montos guardados como DECIMAL(12,2) ("25.50") a centavos, sin pasar por float.
+     */
     public static function aCentavos(mixed $valor): int
     {
-        return (int) round(((float) str_replace(',', '.', (string) $valor)) * 100);
+        $texto = trim((string) $valor);
+        $negativo = str_starts_with($texto, '-');
+        $centavos = PermisoFuncionamientoService::aCentavosOCero(ltrim($texto, '-'));
+
+        return $negativo ? -$centavos : $centavos;
     }
 
     public static function aTexto(int $centavos): string
     {
-        return number_format($centavos / 100, 2, '.', '');
+        return PermisoFuncionamientoService::aTexto($centavos);
     }
 }

@@ -121,6 +121,33 @@ class PermisoFuncionamientoServiceTest extends TestCase
         );
     }
 
+    public function test_handles_amounts_in_exact_cents(): void
+    {
+        [$usuario, $contribuyente, $establecimiento] = $this->escenario();
+
+        $permiso = app(PermisoFuncionamientoService::class)->emitir([
+            ...$this->datos($contribuyente->id, $establecimiento->id),
+            'valor' => '0.30',
+            'pagos' => [['forma_pago' => 'EFECTIVO', 'valor' => '0.10'], ['forma_pago' => 'EFECTIVO', 'valor' => '0,20']],
+        ], $usuario);
+
+        $this->assertSame('0.30', $permiso->comprobante->valor_total);
+        $this->assertSame(['0.10', '0.20'], $permiso->comprobante->formasPago->pluck('valor')->all());
+    }
+
+    public function test_rejects_amounts_with_more_than_two_decimals(): void
+    {
+        [$usuario, $contribuyente, $establecimiento] = $this->escenario();
+
+        $this->expectException(DomainException::class);
+
+        app(PermisoFuncionamientoService::class)->emitir([
+            ...$this->datos($contribuyente->id, $establecimiento->id),
+            'valor' => '15.005',
+            'pagos' => [['forma_pago' => 'EFECTIVO', 'valor' => '15.005']],
+        ], $usuario);
+    }
+
     public function test_only_staff_can_issue_and_only_administrators_can_cancel(): void
     {
         [$recaudador, $contribuyente, $establecimiento] = $this->escenario();

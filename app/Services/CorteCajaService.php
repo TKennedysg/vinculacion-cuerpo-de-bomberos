@@ -193,7 +193,7 @@ class CorteCajaService
 
     public static function etiquetaFormaPago(string $formaPago): string
     {
-        return PermisoFuncionamientoService::FORMAS_PAGO[$formaPago] ?? $formaPago;
+        return RegistroCobroService::etiquetaFormaPago($formaPago);
     }
 
     /**
@@ -204,7 +204,7 @@ class CorteCajaService
     {
         $totales = [];
 
-        foreach (array_keys(PermisoFuncionamientoService::FORMAS_PAGO) as $forma) {
+        foreach (array_keys(RegistroCobroService::opcionesFormaPago()) as $forma) {
             $centavos = $this->sumarFormas($comprobantes, [$forma]);
 
             if ($centavos !== 0) {

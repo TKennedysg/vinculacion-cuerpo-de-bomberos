@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PermisosFuncionamiento\Schemas;
 use App\Models\Contribuyente;
 use App\Models\Establecimiento;
 use App\Services\PermisoFuncionamientoService;
+use App\Services\RegistroCobroService;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -107,7 +108,7 @@ class PermisoFuncionamientoForm
                             ->maxLength(500),
                     ]),
 
-                // TODO(Leo): reemplazar esta sección por el modal FormaPago del Módulo 4 cuando esté listo.
+                // Formas de pago (RF-22/23): mismas opciones y validación que RegistroCobroService del Módulo 4.
                 Section::make('Formas de pago')
                     ->description('La suma de las formas de pago debe ser igual al valor a cancelar (diferencia $0.00).')
                     ->columnSpanFull()
@@ -117,7 +118,7 @@ class PermisoFuncionamientoForm
                             ->schema([
                                 Select::make('forma_pago')
                                     ->label('Forma de pago')
-                                    ->options(PermisoFuncionamientoService::FORMAS_PAGO)
+                                    ->options(RegistroCobroService::opcionesFormaPago())
                                     ->default('EFECTIVO')
                                     ->native(false)
                                     ->required(),
@@ -202,16 +203,16 @@ class PermisoFuncionamientoForm
      */
     public static function textoCuadre(mixed $valor, ?array $pagos): string
     {
-        $aCancelar = round((float) str_replace(',', '.', (string) $valor), 2);
-        $suma = PermisoFuncionamientoService::sumarPagos($pagos);
-        $diferencia = round($aCancelar - $suma, 2);
+        $aCancelar = PermisoFuncionamientoService::aCentavosOCero($valor);
+        $suma = PermisoFuncionamientoService::sumarPagosCentavos($pagos);
+        $diferencia = $aCancelar - $suma;
 
         return sprintf(
             'Valor a cancelar: $%s · Suma de pagos: $%s · Diferencia: $%s%s',
-            number_format($aCancelar, 2),
-            number_format($suma, 2),
-            number_format($diferencia, 2),
-            abs($diferencia) < 0.005 ? ' ✔' : ' ✘ (debe ser $0.00)',
+            PermisoFuncionamientoService::aTexto($aCancelar),
+            PermisoFuncionamientoService::aTexto($suma),
+            PermisoFuncionamientoService::aTexto($diferencia),
+            $diferencia === 0 ? ' ✔' : ' ✘ (debe ser $0.00)',
         );
     }
 }
