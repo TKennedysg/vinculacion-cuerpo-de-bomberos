@@ -1,4 +1,16 @@
+<x-filament-panels::page>
 <div class="space-y-6">
+    @if ($ultimoCobro)
+        <x-filament::section>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
+                <p>Último cobro registrado: <strong>{{ $ultimoCobro['numero'] }}</strong> por <strong>${{ $ultimoCobro['total'] }}</strong>.</p>
+                <x-filament::button tag="a" :href="route('comprobantes.pdf', $ultimoCobro['id'])" target="_blank" icon="heroicon-o-arrow-down-tray" color="gray">
+                    Descargar comprobante
+                </x-filament::button>
+            </div>
+        </x-filament::section>
+    @endif
+
     <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:p-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -96,7 +108,8 @@
             <div class="mt-5 grid gap-4 rounded-xl bg-gray-50 p-4 dark:bg-gray-800 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">N.º comprobante</p>
-                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">Se asigna al confirmar el cobro</p>
+                    <p class="mt-1 text-sm font-medium text-gray-900 dark:text-white">{{ $numeroSiguiente ?? 'Sin punto de emisión' }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Se confirma al registrar el cobro</p>
                 </div>
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Fecha de emisión</p>
@@ -245,6 +258,15 @@
                         class="mt-2 block w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm focus:border-amber-500 focus:ring-amber-500 dark:border-gray-600 dark:bg-gray-950 dark:text-white"
                     ></textarea>
                 </div>
+
+                <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                    @if ($calculo)
+                        <p class="text-sm text-gray-700 dark:text-gray-200">Valor a cancelar: <strong>${{ $calculo['sumas']['total'] }}</strong></p>
+                    @endif
+                    <x-filament::button wire:click="cobrar" icon="heroicon-o-banknotes" :disabled="! $calculo">
+                        Cobrar
+                    </x-filament::button>
+                </div>
             @endif
         </section>
     @endif
@@ -293,3 +315,6 @@
         </div>
     @endif
 </div>
+
+    <livewire:pagos.forma-pago />
+</x-filament-panels::page>
