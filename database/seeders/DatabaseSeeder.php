@@ -19,5 +19,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ContribuyenteSeeder::class);
         $this->call(EstablecimientoSeeder::class);
         $this->call(PredioSeeder::class);
+        $this->call(TipoTramiteSeeder::class);
     }
 }
