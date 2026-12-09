@@ -35,4 +35,18 @@ class Predio extends Model
     {
         return $this->hasMany(PredioTransferencia::class, 'predio_id');
     }
+
+    public function liquidaciones(): HasMany
+    {
+        return $this->hasMany(LiquidacionDetalle::class, 'predio_id');
+    }
+
+    public function getPagosRealizadosAttribute(): int
+    {
+        return $this->liquidaciones()
+            ->whereHas('comprobante', fn ($query) => $query->where('estado', 'A'))
+            ->select('comprobante_id')
+            ->distinct()
+            ->count('comprobante_id');
+    }
 }
