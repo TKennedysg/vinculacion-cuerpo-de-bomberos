@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\CertificadoSolvencias\Schemas;
 
 use App\Models\Contribuyente;
+use App\Services\EstadoCuentaPredialService;
 use App\Models\Predio;
 use App\Models\PuntoEmision;
 use App\Models\TipoTramite;
 use App\Services\CertificadoSolvenciaService;
+use App\Services\RegistroCobroService;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -124,33 +126,13 @@ class CertificadoSolvenciaForm
             return ['adeuda' => false, 'anios' => []];
         }
 
-        $clase = 'App\\Services\\EstadoCuentaPredialService';
+        // RF-37: consulta real del estado de cuenta predial (Módulo 3).
+        $resultado = app(EstadoCuentaPredialService::class)->adeuda($contribuyente);
 
-        // TODO(Adrian): integrar EstadoCuentaPredialService::adeuda() cuando esté disponible.
-        if (class_exists($clase)) {
-            $resultado = app($clase)->adeuda($contribuyente);
-
-            if (is_array($resultado)) {
-                return [
-                    'adeuda' => (bool) ($resultado['adeuda'] ?? $resultado['debe'] ?? false),
-                    'anios' => collect($resultado['anios'] ?? $resultado['anios_adeudados'] ?? [])->all(),
-                ];
-            }
-
-            return ['adeuda' => (bool) $resultado, 'anios' => []];
-        }
-
-        // TODO(Adrian): mock temporal para demostrar RF-37 mientras el servicio real no exista.
-        if ((bool) config('solvencia.mock_deuda', false)) {
-            return [
-                'adeuda' => true,
-                'anios' => collect(config('solvencia.mock_anios', []))
-                    ->map(fn ($anio): int => (int) $anio)
-                    ->all(),
-            ];
-        }
-
-        return ['adeuda' => false, 'anios' => []];
+        return [
+            'adeuda' => (bool) $resultado['adeuda'],
+            'anios' => array_values($resultado['anios']),
+        ];
     }
 
     public static function contribuyenteAdeuda(?int $contribuyenteId): bool
@@ -171,17 +153,7 @@ class CertificadoSolvenciaForm
      */
     public static function formasPago(): array
     {
-        return [
-            'EFECTIVO' => 'Efectivo',
-            'DEPOSITO' => 'Depósito',
-            'CREDITO' => 'Crédito',
-            'TRANSFERENCIA' => 'Transferencia',
-            'CHEQUE_CERTIFICADO' => 'Cheque certificado',
-            'PERMUTA' => 'Permuta',
-            'TARJETA_DEBITO' => 'Tarjeta de débito',
-            'TARJETA_CREDITO' => 'Tarjeta de crédito',
-            'NOTA_CREDITO' => 'Nota de crédito',
-        ];
+        return RegistroCobroService::opcionesFormaPago();
     }
 
     /**

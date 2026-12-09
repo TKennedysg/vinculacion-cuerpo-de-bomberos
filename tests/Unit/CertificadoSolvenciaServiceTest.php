@@ -156,6 +156,28 @@ class CertificadoSolvenciaServiceTest extends TestCase
         ]);
     }
 
+    public function test_accepts_split_payments_that_add_up_exactly_in_cents(): void
+    {
+        $contexto = $this->crearContexto();
+
+        $certificado = app(CertificadoSolvenciaService::class)->emitir([
+            'contribuyente_id' => $contexto['contribuyente']->id,
+            'tipo_tramite_id' => $contexto['tipoTramite']->id,
+            'descripcion_tramite' => 'Trámite de escritura',
+            'a_favor_de' => 'Beneficiario',
+            'predio_ids' => [$contexto['predio']->id],
+            'punto_emision_id' => $contexto['puntoEmision']->id,
+            'usuario_id' => $contexto['usuario']->id,
+        ], [
+            ['forma_pago' => 'EFECTIVO', 'valor' => '3.33'],
+            ['forma_pago' => 'TRANSFERENCIA', 'valor' => '3.33', 'numero_documento' => 'T-1', 'banco' => 'Banco'],
+            ['forma_pago' => 'EFECTIVO', 'valor' => '3.34'],
+        ]);
+
+        $this->assertSame('10.00', $certificado->comprobante->valor_total);
+        $this->assertCount(3, $certificado->comprobante->formasPago);
+    }
+
     public function test_pdf_view_renders_the_dynamic_leyenda(): void
     {
         $contexto = $this->crearContexto();

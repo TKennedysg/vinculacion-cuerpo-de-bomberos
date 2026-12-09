@@ -8,6 +8,7 @@ use App\Services\CertificadoSolvenciaService;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 
 class CreateCertificadoSolvencia extends CreateRecord
 {
@@ -31,7 +32,6 @@ class CreateCertificadoSolvencia extends CreateRecord
                 .' antes de emitir el certificado.'
             : null;
 
-        // TODO(Leo): reemplazar por el modal de formas de pago cuando esté disponible.
         $formasPago = [[
             'forma_pago' => (string) $data['forma_pago'],
             'valor' => CertificadoSolvenciaService::VALOR,
@@ -39,7 +39,8 @@ class CreateCertificadoSolvencia extends CreateRecord
             'banco' => $data['banco'] ?? null,
         ]];
 
-        $certificado = app(CertificadoSolvenciaService::class)->emitir([
+        try {
+            $certificado = app(CertificadoSolvenciaService::class)->emitir([
             'contribuyente_id' => $contribuyenteId,
             'tipo_tramite_id' => (int) $data['tipo_tramite_id'],
             'descripcion_tramite' => (string) $data['descripcion_tramite'],
@@ -49,6 +50,16 @@ class CreateCertificadoSolvencia extends CreateRecord
             'usuario_id' => (int) auth()->id(),
             'observacion' => $observacion,
         ], $formasPago);
+        } catch (InvalidArgumentException $excepcion) {
+            Notification::make()
+                ->danger()
+                ->title('No se pudo emitir el certificado')
+                ->body($excepcion->getMessage())
+                ->persistent()
+                ->send();
+
+            $this->halt();
+        }
 
         return $certificado;
     }

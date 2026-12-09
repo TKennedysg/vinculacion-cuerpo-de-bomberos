@@ -12,12 +12,8 @@ class CertificadoSolvenciaFormTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_reports_no_debt_when_the_real_service_and_mock_are_absent(): void
+    public function test_reports_no_debt_when_all_years_are_paid_or_there_are_no_predios(): void
     {
-        $this->skipIfRealDebtServiceExists();
-
-        config(['solvencia.mock_deuda' => false]);
-
         $contribuyente = $this->crearContribuyente();
 
         $this->assertSame(
@@ -26,19 +22,14 @@ class CertificadoSolvenciaFormTest extends TestCase
         );
     }
 
-    public function test_reports_mock_debt_when_enabled(): void
+    public function test_reports_the_real_predial_debt(): void
     {
-        $this->skipIfRealDebtServiceExists();
-
-        config([
-            'solvencia.mock_deuda' => true,
-            'solvencia.mock_anios' => [2024, 2025],
-        ]);
-
         $contribuyente = $this->crearContribuyente();
+        $predio = $this->crearPredio($contribuyente, 'CAT-DEUDA', 'ACTIVO');
+        $predio->update(['fecha_inicio_contribucion' => now()->subYear()->startOfYear()->toDateString()]);
 
         $this->assertSame(
-            ['adeuda' => true, 'anios' => [2024, 2025]],
+            ['adeuda' => true, 'anios' => [(int) now()->year - 1, (int) now()->year]],
             CertificadoSolvenciaForm::deuda($contribuyente->id),
         );
     }
@@ -63,13 +54,6 @@ class CertificadoSolvenciaFormTest extends TestCase
         $this->assertArrayHasKey($inactivo->id, $predios);
         $this->assertArrayNotHasKey($anulado->id, $predios);
         $this->assertArrayNotHasKey($transferido->id, $predios);
-    }
-
-    private function skipIfRealDebtServiceExists(): void
-    {
-        if (class_exists('App\\Services\\EstadoCuentaPredialService')) {
-            $this->markTestSkipped('EstadoCuentaPredialService ya existe; probar la integración real.');
-        }
     }
 
     private function crearContribuyente(): Contribuyente
