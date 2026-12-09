@@ -25,15 +25,15 @@ class RecaudacionPredial extends Page
 
     protected static ?string $navigationLabel = 'Recaudación predial';
 
-    protected static ?string $navigationGroup = 'Recaudaciones';
+    protected static string|\UnitEnum|null $navigationGroup = 'Recaudaciones';
 
-    protected static ?string $navigationIcon = 'heroicon-o-banknotes';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-banknotes';
 
     protected static ?string $slug = 'recaudacion-predial';
 
     protected static ?int $navigationSort = 1;
 
-    protected static string $view = 'filament.pages.recaudacion-predial';
+    protected string $view = 'filament.pages.recaudacion-predial';
 
     public string $busqueda = '';
 

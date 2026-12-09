@@ -25,8 +25,14 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
+    private const TEMA = 'resources/css/filament/admin/theme.css';
+
     public function panel(Panel $panel): Panel
     {
+        if ($this->temaDisponible()) {
+            $panel->viteTheme(self::TEMA);
+        }
+
         return $panel
             ->default()
             ->id('admin')
@@ -62,5 +68,31 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * El tema compila las clases de Tailwind de las vistas propias (recaudación predial, modal de pagos).
+     * Se activa cuando existe el servidor de Vite (npm run dev) o el build incluye el tema (npm run build),
+     * para que el panel siga funcionando aunque alguien no haya compilado los assets.
+     */
+    private function temaDisponible(): bool
+    {
+        if (app()->runningUnitTests()) {
+            return false;
+        }
+
+        if (is_file(public_path('hot'))) {
+            return true;
+        }
+
+        $manifiesto = public_path('build/manifest.json');
+
+        if (! is_file($manifiesto)) {
+            return false;
+        }
+
+        $entradas = json_decode((string) file_get_contents($manifiesto), true);
+
+        return is_array($entradas) && array_key_exists(self::TEMA, $entradas);
     }
 }
