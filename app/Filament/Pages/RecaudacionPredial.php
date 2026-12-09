@@ -7,6 +7,7 @@ use App\Models\Comprobante;
 use App\Models\Contribuyente;
 use App\Models\LiquidacionDetalle;
 use App\Models\Predio;
+use App\Models\PuntoEmision;
 use App\Models\User;
 use App\Services\EstadoCuentaPredialService;
 use App\Services\LiquidacionPredialService;
@@ -363,7 +364,7 @@ class RecaudacionPredial extends Page
         );
     }
 
-    private function validarPuntoEmision(): \App\Models\PuntoEmision
+    private function validarPuntoEmision(): PuntoEmision
     {
         $punto = auth()->user()?->puntoEmision;
 

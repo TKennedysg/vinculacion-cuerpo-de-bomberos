@@ -41,15 +41,15 @@ class CreateCertificadoSolvencia extends CreateRecord
 
         try {
             $certificado = app(CertificadoSolvenciaService::class)->emitir([
-            'contribuyente_id' => $contribuyenteId,
-            'tipo_tramite_id' => (int) $data['tipo_tramite_id'],
-            'descripcion_tramite' => (string) $data['descripcion_tramite'],
-            'a_favor_de' => (string) $data['a_favor_de'],
-            'predio_ids' => $data['predio_ids'] ?? [],
-            'punto_emision_id' => (int) $data['punto_emision_id'],
-            'usuario_id' => (int) auth()->id(),
-            'observacion' => $observacion,
-        ], $formasPago);
+                'contribuyente_id' => $contribuyenteId,
+                'tipo_tramite_id' => (int) $data['tipo_tramite_id'],
+                'descripcion_tramite' => (string) $data['descripcion_tramite'],
+                'a_favor_de' => (string) $data['a_favor_de'],
+                'predio_ids' => $data['predio_ids'] ?? [],
+                'punto_emision_id' => (int) $data['punto_emision_id'],
+                'usuario_id' => (int) auth()->id(),
+                'observacion' => $observacion,
+            ], $formasPago);
         } catch (InvalidArgumentException $excepcion) {
             Notification::make()
                 ->danger()
