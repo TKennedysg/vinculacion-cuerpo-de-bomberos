@@ -47,6 +47,12 @@ Nota: se asume que el mínimo de $1.25 se compara contra el total base; también
 
 ## Caja (RF-39 a 41) · Santiago
 - El arqueo cuenta billetes ($100, $50, $20, $10, $5, $2, $1) y monedas ($1.00, $0.50, $0.25, $0.10, $0.05, $0.01). **CONFIRMADA**
-- El corte consolidado descuenta las ventas a crédito. **CONFIRMADA**
-- ¿Qué pasa si el arqueo no cuadra con lo cobrado en efectivo (se registra un faltante o sobrante)? **PENDIENTE**
+- El "efectivo según el sistema" es la suma de los pagos en EFECTIVO de los comprobantes **activos (A)** del recaudador en esa fecha. Diferencia = contado − sistema (positiva: sobrante; negativa: faltante). **IMPLEMENTADA**
+- El corte consolidado descuenta las ventas a crédito (forma de pago CREDITO). **CONFIRMADA**
+- Los comprobantes anulados (X) se cuentan y se incluyen en el rango de secuenciales, pero no suman en los totales. **IMPLEMENTADA**
+- El recaudador solo ve su propio corte y su propio arqueo del día; el corte consolidado es solo para el administrador. **IMPLEMENTADA** (por confirmar con tesorería)
+- Se permite registrar más de un arqueo por día (el corte muestra el último). ¿Debe ser uno solo? **PENDIENTE**
+- ¿Qué se hace si el arqueo no cuadra (se registra el faltante o sobrante en otro lado)? **PENDIENTE**
 - ¿El corte de caja cierra el día (ya no se puede cobrar con esa fecha)? **PENDIENTE**
+- Valor de la tasa del permiso de funcionamiento: se ingresa a mano. **PENDIENTE**
+- Anulación de permisos: por ahora solo el administrador. **PENDIENTE** de confirmar
