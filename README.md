@@ -30,5 +30,8 @@ Laravel · Filament · Livewire · Tailwind CSS · MySQL 8 / MariaDB · laravel-
 ## Cómo empezar
 1. Instalar **Laragon** (PHP 8.2+, MySQL, Composer), **Node.js** y **Git**.
 2. Clonar el repositorio y crear la rama de tu módulo (ver `docs/flujo-git.md`).
-3. Cuando Emilio suba el proyecto base: `composer install`, `npm install`, copiar `.env.example` a `.env`,
-   `php artisan key:generate`, `php artisan migrate --seed`, `npm run dev` y `php artisan serve`.
+3. Instalar y preparar el proyecto: `composer install`, `npm install`, copiar `.env.example` a `.env`,
+   `php artisan key:generate`, `php artisan migrate --seed`, `npm run build` y `php artisan serve`.
+   `npm run build` (o `npm run dev` mientras se programa) compila el tema del panel
+   (`resources/css/filament/admin/theme.css`), necesario para que se vean bien la recaudación predial
+   y el modal de formas de pago. La guía detallada para Windows está en `docs/instalacion-entorno.md`.

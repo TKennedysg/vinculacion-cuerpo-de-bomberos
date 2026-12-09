@@ -10,6 +10,17 @@
 | Santiago | Permisos de funcionamiento y caja | 30–33, 39–41 | ⭐⭐⭐ | Coordinador del informe, de las evidencias y del contacto con la institución |
 | Erick | Certificados de solvencia | 27, 29, 34–38 | ⭐⭐⭐ | Pruebas generales (QA) y manual de usuario |
 
+## Estado de la integración (rama `integracion-final`, 08/12/2026)
+- Une los seis módulos sobre `main` (orden: contribuyentes → pagos → liquidación → solvencias → permisos y caja).
+- Conflictos resueltos conservando ambos lados: `routes/web.php` y `database/seeders/DatabaseSeeder.php`.
+- Correcciones de integración:
+  - `RecaudacionPredial`: tipos de propiedades compatibles con Filament 5 (antes provocaba un error fatal en todo el panel).
+  - Recaudación predial: muestra el número de comprobante (RF-18) y registra el cobro con el modal `FormaPago` y `RegistroCobroService` (RF-24).
+  - Solvencias y permisos: registran el cobro con `RegistroCobroService`; montos en centavos sin `float`; RF-37 usa `EstadoCuentaPredialService` real (se retiró el mock `config/solvencia.php`).
+  - Tema propio del panel para compilar las clases de Tailwind de las vistas personalizadas.
+  - Se retiró `DatosPruebaPermisosSeeder`; los datos de prueba vienen de los seeders del Módulo 2.
+- Verificación: 83 pruebas automatizadas aprobadas, todas las pantallas del panel cargan con ambos roles y el flujo predial + permiso + solvencia + arqueo + cortes funciona de punta a punta.
+
 ## Decisiones tomadas
 - Se migra **todo GESADMEN a la web** (RF-01 a RF-41), con un diseño visual nuevo.
 - Base de datos SQL: **MySQL 8 / MariaDB**.
